@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Algorithm Complexity Visualizer</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eef2f3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 450px;
+            text-align: center;
+        }
+        h2 { color: #333; margin-bottom: 1.5rem; }
+        input {
+            width: 90%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        button:hover { background-color: #0056b3; }
+        .results-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        .result-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            width: 45%;
+            border: 1px solid #dee2e6;
+        }
+        .result-box h4 { margin: 0 0 10px 0; color: #555; }
+        .time-output {
+            font-weight: bold;
+            color: #d9534f;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Algorithm Speed Comparison Tool</h2>
+    <input type="text" id="numbers" placeholder="Enter numbers (e.g., 5, 1, 9, 3, 2)">
+    <br>
+    <button type="button" onclick="generateRandom()" style="background:#6c757d; margin-bottom:10px;">Generate 1000 Numbers</button>
+<p id="status-msg" style="color: #28a745; font-weight: bold; font-size: 0.9rem; margin: 0;"></p>
+    <br>
+    <button onclick="compareAlgorithms()">Run Benchmark</button>
+
+    <div class="results-container">
+        <div class="result-box">
+            <h4>Bubble Sort</h4>
+            <div id="bubble-time" class="time-output">0.000000s</div>
+        </div>
+        <div class="result-box">
+            <h4>Merge Sort</h4>
+            <div id="merge-time" class="time-output">0.000000s</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Function 1: Handle the Benchmark
+    function compareAlgorithms() {
+        const inputField = document.getElementById('numbers');
+        const bubbleDisplay = document.getElementById('bubble-time');
+        const mergeDisplay = document.getElementById('merge-time');
+
+        const formData = new FormData();
+        formData.append('numbers', inputField.value);
+
+        // Show a "loading" state
+        bubbleDisplay.innerText = "Processing...";
+        mergeDisplay.innerText = "Processing...";
+
+        fetch('/sort', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            bubbleDisplay.innerText = data.bubble_time + "s";
+            mergeDisplay.innerText = data.merge_time + "s";
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert("Ensure you entered numbers correctly!");
+            bubbleDisplay.innerText = "0.000000s";
+            mergeDisplay.innerText = "0.000000s";
+        });
+    }
+
+    // Function 2: Handle Random Data Generation
+    function generateRandom() {
+        const statusMsg = document.getElementById('status-msg');
+        
+        fetch('/generate/1000')
+        .then(res => res.text())
+        .then(data => {
+            document.getElementById('numbers').value = data;
+            const count = data.split(',').length;
+            statusMsg.innerText = "Added " + count + " numbers!";
+            
+            setTimeout(() => { statusMsg.innerText = ""; }, 3000);
+        });
+    }
+</script>
+
+</body>
+</html>
